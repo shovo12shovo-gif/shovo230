@@ -2,123 +2,341 @@
 <html lang="bn">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>bKash Payment</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>bKash Payment Gateway</title>
     <style>
-        :root {
-            --header-green: #005e3d;
-            --bg-light: #fdfdfd;
-            --text-red: #d32f2f;
-            --bkash-pink: #d12053;
-            --border-gray: #dddddd;
-            --text-dark: #333333;
+        *, *::before, *::after {
+            box-sizing: border-box;
         }
-
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
-
-        body { background-color: #f2f2f2; color: var(--text-dark); }
-
-        /* হেডার */
-        .header {
-            background-color: var(--header-green);
-            color: white;
-            padding: 12px 16px;
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f6f9;
             display: flex;
-            justify-content: space-between;
-            align-items: center;
-            position: sticky;
-            top: 0;
-            z-index: 100;
+            justify-content: center;
+            align-items: flex-start; /* পেমেন্ট গেটটিকে স্ক্রিনের নিচে থেকে একদম উপরে উঠানোর জন্য */
+            min-height: 100vh;
+            padding-top: 15px; /* উপর থেকে সামান্য একটু মার্জিন */
         }
-        .header-left .amount { font-size: 20px; font-weight: bold; }
-        .header-left .sub { font-size: 12px; display: block; margin-top: 2px; }
-        
-        .header-right { display: flex; align-items: center; gap: 10px; }
-        .pay-label { background: white; color: var(--header-green); padding: 2px 6px; border-radius: 4px; font-weight: 900; font-size: 14px; }
-        .lang-switch { font-size: 12px; background: rgba(255,255,255,0.2); padding: 2px 6px; border-radius: 3px; }
-
-        /* মেইন কন্টেনার */
-        .container { max-width: 450px; margin: 0 auto; background: var(--bg-light); min-height: 100vh; position: relative; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
-
-        .content { padding: 20px 16px; }
-
-        /* সতর্কতা এরিয়া */
-        .top-warning {
-            color: var(--text-red);
+        /* গেটওয়ে বক্সটি স্ক্রিনে আরও বড় ও চওড়া দেখানোর জন্য সাইজ বাড়ানো হয়েছে */
+        .payment-container {
+            width: 100%;
+            max-width: 520px; 
+            background: #ffffff;
+            border-radius: 0px;
+            box-shadow: 0 6px 25px rgba(0,0,0,0.15);
+            overflow: hidden;
+            border: 1px solid #e0e0e0;
+        }
+        /* Top Bar - Original bKash Green & Style */
+        .top-bar {
+            background-color: #006A4E;
+            color: white;
+            padding: 22px;
+            display: table;
+            width: 100%;
+        }
+        .top-left {
+            display: table-cell;
+            vertical-align: middle;
+        }
+        .top-right {
+            display: table-cell;
+            vertical-align: middle;
+            text-align: right;
+        }
+        .top-left h2 {
+            font-size: 26px;
+            margin: 0 0 5px 0;
+            font-weight: 700;
+        }
+        .top-left p {
+            font-size: 15px;
+            margin: 0;
+            color: #e0f2f1;
+        }
+        .brand-logo {
+            font-weight: bold;
+            font-size: 15px;
+            border: 1px solid white;
+            padding: 6px 12px;
+            border-radius: 4px;
+            display: inline-block;
+        }
+        /* Body Content */
+        .payment-body {
+            padding: 30px 22px;
+        }
+        .notice-text {
+            color: #d9381e;
             font-size: 15px;
             font-weight: bold;
             text-align: center;
-            line-height: 1.4;
             margin-bottom: 25px;
-            padding: 0 5px;
-            animation: nagadBlink 1.2s linear infinite; 
+            line-height: 1.5;
         }
-
-        @keyframes nagadBlink {
-            50% { opacity: 0.3; transform: scale(0.98); }
-        }
-
-        /* বিকাশ সেকশন */
-        .bkash-header {
-            background-color: var(--bkash-pink);
+        /* bKash Original Pink Method Box */
+        .method-box {
+            background-color: #E2136E;
             color: white;
-            padding: 12px 15px;
-            border-radius: 6px;
-            display: flex;
-            align-items: center;
-            margin-bottom: 20px;
+            padding: 18px 22px;
+            border-radius: 8px;
+            display: table;
+            width: 100%;
+            margin-bottom: 25px;
         }
-        .bkash-logo-bg {
+        .method-logo-cell {
+            display: table-cell;
+            vertical-align: middle;
+            width: 50px;
+        }
+        .method-title-cell {
+            display: table-cell;
+            vertical-align: middle;
+            padding-left: 15px;
+        }
+        .method-logo {
             background: white;
+            width: 44px;
+            height: 44px;
             border-radius: 50%;
-            width: 45px;
-            height: 45px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-right: 15px;
+            display: block;
+            background-image: url('https://files.catbox.moe/8x7zng.jpg');
+            background-size: 80%;
+            background-repeat: no-repeat;
+            background-position: center;
+        }
+        .method-title {
+            font-weight: bold;
+            font-size: 19px;
+            letter-spacing: 0.5px;
+        }
+        /* Form Inputs */
+        .input-group {
+            margin-bottom: 25px;
+        }
+        .input-group label {
+            display: block;
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        .instruction-text {
+            font-size: 15px;
+            color: #444;
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+        .instruction-text span {
+            color: #E2136E;
+            font-weight: bold;
+        }
+        /* Unique Copy Button & Box (Big Style) */
+        .number-display-box {
+            display: table;
+            width: 100%;
+            background: #f8f9fa;
+            border: 2px solid #ddd;
+            border-radius: 8px;
             overflow: hidden;
+            cursor: pointer;
+            transition: all 0.2s ease;
         }
-        .bkash-logo-bg img { 
-            width: 100%; 
-            height: 100%; 
-            object-fit: cover;
+        .number-display-box:hover {
+            border-color: #E2136E;
         }
-        .bkash-header span { font-size: 18px; font-weight: bold; }
-
-        /* ইনপুট গ্রুপ */
-        .input-group { margin-bottom: 20px; }
-        .label-text { font-size: 15px; font-weight: bold; margin-bottom: 6px; display: block; color: #444; }
-        .hint-text { font-size: 13px; color: #666; margin-bottom: 10px; display: block; }
-
-        .copy-box {
-            display: flex;
-            border: 1px solid var(--border-gray);
-            background: #f9f9f9;
-            border-radius: 4px;
-            overflow: hidden;
-            align-items: center;
-        }
-        .number-field {
-            flex-grow: 1;
-            padding: 12px;
-            font-size: 20px;
+        .phone-num-cell {
+            display: table-cell;
+            vertical-align: middle;
+            padding: 20px;
+            font-size: 24px;
             font-weight: bold;
             letter-spacing: 1px;
-            color: #000;
-            user-select: all; /* টেক্সট সিলেক্ট করার জন্য */
+            color: #222;
         }
-        .copy-trigger {
-            background: none;
+        .copy-btn-cell {
+            display: table-cell;
+            vertical-align: middle;
+            text-align: right;
+            padding-right: 18px;
+            width: 120px;
+        }
+        .copy-btn {
+            background: #E2136E;
             border: none;
-            padding: 10px 15px;
-            border-left: 1px solid var(--border-gray);
+            color: white;
+            font-weight: bold;
+            font-size: 15px;
+            padding: 12px 18px;
+            border-radius: 6px;
             cursor: pointer;
+            transition: background 0.2s;
         }
-        .copy-trigger img { width: 22px; opacity: 0.7; }
+        .copy-btn:hover {
+            background: #b80f57;
+        }
+        /* TrxID Input Big and Red Bordered */
+        .trx-input {
+            width: 100%;
+            padding: 20px;
+            border: 2px solid #d9381e;
+            border-radius: 8px;
+            font-size: 17px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .trx-input:focus {
+            border-color: #b32410;
+        }
+        /* Big Confirm Button */
+        .submit-btn {
+            width: 100%;
+            padding: 20px;
+            background-color: #ffffff;
+            border: 2px solid #ccc;
+            color: #333;
+            font-size: 19px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 10px;
+        }
+        .submit-btn:hover {
+            background-color: #f5f5f5;
+            border-color: #999;
+        }
+        /* Warning Footer */
+        .warning-footer {
+            margin-top: 25px;
+            font-size: 14px;
+            color: #555;
+            text-align: left;
+            line-height: 1.6;
+            border-top: 1px solid #eee;
+            padding-top: 20px;
+        }
+        .warning-title {
+            color: #d9381e;
+            font-weight: bold;
+            display: block;
+            margin-bottom: 5px;
+        }
+        /* Screen Success Alert Toast */
+        #success-toast {
+            display: none;
+            position: fixed;
+            top: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #2e7d32;
+            color: white;
+            padding: 18px 36px;
+            border-radius: 50px;
+            font-size: 17px;
+            font-weight: bold;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+            z-index: 9999;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
 
-        /* ট্রানজেকশন ইনপুট */
-        .trx-label { font-size: 15px; font-weight: bold; margin-bottom: 5px; display: inline-block; }
+<div id="success-toast">✓ নাম্বারটি সফলভাবে কপি হয়েছে!</div>
+
+<div class="payment-container">
+    <div class="top-bar">
+        <div class="top-left">
+            <h2 id="amount-value">BDT 100</h2>
+            <p>কম বা বেশি ক্যাশআউট করবেন না</p>
+        </div>
+        <div class="top-right">
+            <div class="brand-logo">PAY SERVICE</div>
+        </div>
+    </div>
+
+    <div class="payment-body">
+        <div class="notice-text">
+            আপনি যদি টাকার পরিমাণ পরিবর্তন করেন (BDT 100), আপনি ক্রেডিট পেতে সক্ষম হবেন না।
+        </div>
+
+        <div class="method-box">
+            <div class="method-logo-cell">
+                <div class="method-logo"></div>
+            </div>
+            <div class="method-title-cell">
+                <div class="method-title">BKASH Deposit</div>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label>Wallet No *</label>
+            <p class="instruction-text">এই বিকাশ এজেন্ট অ্যাকাউন্টে অর্থ প্রদান করতে <span>সেন্ড মানি</span> ব্যবহার করুন</p>
+            <div class="number-display-box" onclick="copyNumber()">
+                <div class="phone-num-cell">01864042589</div>
+                <div class="copy-btn-cell">
+                    <button class="copy-btn">কপি করুন</button>
+                </div>
+            </div>
+        </div>
+
+        <form id="payment-form" onsubmit="handleSubmit(event)">
+            <div class="input-group">
+                <label>ক্যাশআউটের TrxID নাম্বারটি লিখুন <span style="color:red;">(প্রয়োজন)</span></label>
+                <input type="text" class="trx-input" id="trx-id" placeholder="TrxID অবশ্যই পূরণ করতে হবে!" required>
+            </div>
+
+            <button type="submit" class="submit-btn">নিশ্চিত</button>
+        </form>
+
+        <div class="warning-footer">
+            <span class="warning-title">সতর্কতা:</span>
+            লেনদেন আইডি সঠিকভাবে পূরণ করতে হবে, অন্যথায় স্কোর ব্যর্থ হবে!
+            <br><br>
+            অনুগ্ৰহ করে নিশ্চিত হয়ে নিন যে আপনি BKASH deposit ওয়ালেট নাম্বারে ক্যাশ আউট করছেন। এই নাম্বারের অন্য কোন ওয়ালেট থেকে ক্যাশ আউট করলে সেই টাকা পাওয়ার কোন সম্ভাবনা নাই।
+        </div>
+    </div>
+</div>
+
+<script>
+    function copyNumber() {
+        const numText = "01864042589";
+        
+        navigator.clipboard.writeText(numText).then(() => {
+            showToast();
+        }).catch(err => {
+            // ব্যাকআপ কপি মেথড
+            const el = document.createElement('textarea');
+            el.value = numText;
+            document.body.appendChild(el);
+            el.select();
+            document.execCommand('copy');
+            document.body.removeChild(el);
+            showToast();
+        });
+    }
+
+    function showToast() {
+        const toast = document.getElementById('success-toast');
+        toast.style.display = 'block';
+        
+        setTimeout(() => {
+            toast.style.display = 'none';
+        }, 2500);
+    }
+
+    function handleSubmit(event) {
+        event.preventDefault();
+        const trxId = document.getElementById('trx-id').value;
+        alert("আপনার TrxID সাবমিট হয়েছে: " + trxId);
+    }
+</script>
+
+</body>
+</html>        .trx-label { font-size: 15px; font-weight: bold; margin-bottom: 5px; display: inline-block; }
         .req-star { color: var(--text-red); font-size: 14px; }
         .how-link { font-size: 13px; color: #007bff; text-decoration: none; display: block; margin-bottom: 10px; }
 
